@@ -25,6 +25,20 @@
     --hover-shadow: 0 20px 60px rgba(0,0,0,0.2);
     --radius: 20px;
     --radius-sm: 12px;
+
+    .card-img {
+  height: 220px;
+  overflow: hidden;
+}
+
+.card-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+
+  /* fallback if JS style fails */
+  object-position: center bottom;
+}
   }
 
   html { scroll-behavior: smooth; }
@@ -297,16 +311,6 @@
 
   .filter-chip:hover { border-color: var(--ocean-light); color: var(--ocean-light); }
   .filter-chip.active { background: var(--ocean); border-color: var(--ocean); color: #fff; }
-
-
-button class="filter-chip" data-budget="Low" onclick="setFilter('budget','Low',this)">💚 Low</button>
-<button class="filter-chip" data-budget="Medium" onclick="setFilter('budget','Medium',this)">💛 Medium</button>
-<button class="filter-chip" data-budget="High" onclick="setFilter('budget','High',this)">❤️ High</button>
-
-
-<button class="filter-chip" data-type="Adventure" onclick="setFilter('type','Adventure',this)">🏔 Adventure</button>
-<button class="filter-chip" data-type="Leisure" onclick="setFilter('type','Leisure',this)">🏖 Leisure</button>
-<button class="filter-chip" data-type="Cultural" onclick="setFilter('type','Cultural',this)">🏛 Cultural</button>
 
   .filter-divider { width: 1px; height: 30px; background: #E5E7EB; }
 
@@ -1527,9 +1531,8 @@ function renderCards() {
   grid.innerHTML = '';
 
   const filtered = destinations.filter(d => {
-    // REPLACE WITH:
-const budgetMatch = filters.budget === 'all' || d.budget === filters.budget;
-const typeMatch = filters.type === 'all' || d.type === filters.type;
+    const budgetMatch = filters.budget === 'all' || d.budget.toLowerCase() === filters.budget;
+    const typeMatch = filters.type === 'all' || d.type.toLowerCase() === filters.type;
     const searchMatch =
       !filters.search ||
       d.name.toLowerCase().includes(filters.search.toLowerCase()) ||
@@ -1557,14 +1560,21 @@ const typeMatch = filters.type === 'all' || d.type === filters.type;
 
     card.innerHTML = `
       <div class="card-img">
-        <img src="${d.image}" alt="${d.name}" />
+        <img 
+          src="${d.image}" 
+          alt="${d.name}" 
+          style="object-position: ${d.imgPos || 'center bottom'};"
+        />
       </div>
+
       <div class="card-body">
         <div class="card-location">📍 ${d.location}</div>
         <div class="card-name">${d.name}</div>
         <div class="card-desc">${d.description}</div>
+
         <div class="card-meta">
           <span>${d.type} • ${d.budget}</span>
+
           <button class="add-btn ${inTrip ? 'added' : ''}"
             onclick="event.stopPropagation(); addToTrip(${d.id}, this)">
             ${inTrip ? '✓ Added' : '＋ Add'}
