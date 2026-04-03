@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Wanderlust ✈️ Travel Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --sun:#FFD93D;--coral:#FF6B6B;--sky:#4ECDC4;--lime:#95E06C;
+  --pink:#FF8EC7;--ocean:#2196F3;--mango:#FF9A3C;--lavend:#C77DFF;
+  --bg:#FFF8F0;--surface:#FFFFFF;--card:#FFFFFF;
+  --text:#1A1A2E;--muted:#6B7280;--border:rgba(0,0,0,0.08);
+  --shadow-sm:0 4px 16px rgba(0,0,0,0.08);
+  --shadow-lg:0 16px 48px rgba(0,0,0,0.14);
+  --radius:20px;--radius-lg:28px;
+}
+.dark{
+  --bg:#0D1B2A;--surface:#162032;--card:#1E2D42;
+  --text:#F0F4FF;--muted:#8899AA;--border:rgba(255,255,255,0.08);
+  --shadow-sm:0 4px 16px rgba(0,0,0,0.4);
+  --shadow-lg:0 16px 48px rgba(0,0,0,0.5);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;transition:background .4s,color .4s;}
+.confetti-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.confetti-bg span{position:absolute;opacity:.15;animation:drift linear infinite;}
+@keyframes drift{0%{transform:translateY(-60px) rotate(0deg);opacity:.15}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 2.5rem;height:68px;background:rgba(255,248,240,.92);backdrop-filter:blur(20px);border-bottom:2px dashed rgba(255,107,107,.25);transition:background .4s;}
+.dark nav{background:rgba(13,27,42,.92);border-bottom-color:rgba(78,205,196,.2)}
+.logo{font-family:'Fredoka One',sans-serif;font-size:1.75rem;background:linear-gradient(135deg,var(--coral),var(--mango),var(--sun));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.nav-links{display:flex;gap:2rem;align-items:center}
+.nav-links a{text-decoration:none;color:var(--muted);font-size:.9rem;font-weight:700;transition:color .2s;padding:4px 0;border-bottom:2px solid transparent;}
+.nav-links a:hover{color:var(--coral);border-bottom-color:var(--coral)}
+.nav-right{display:flex;align-items:center;gap:.75rem}
+.theme-btn{background:var(--sun);color:#1A1A2E;border:none;border-radius:50px;padding:8px 18px;font-size:.82rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;transition:all .2s;box-shadow:0 3px 0 #E5C200;}
+.theme-btn:hover{background:#FFE566}
+.itin-btn{background:linear-gradient(135deg,var(--coral),var(--pink));color:white;border:none;border-radius:50px;padding:10px 22px;font-size:.88rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;transition:all .25s;box-shadow:0 4px 0 rgba(255,107,107,.4);position:relative;}
+.itin-btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 rgba(255,107,107,.4)}
+.badge{position:absolute;top:-7px;right:-7px;background:var(--sun);color:#1A1A2E;border-radius:50%;width:20px;height:20px;font-size:.65rem;font-weight:900;display:none;align-items:center;justify-content:center;border:2px solid white;}
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:6rem 2rem 0;position:relative;overflow:hidden;background:linear-gradient(160deg,#FFF0E6 0%,#FFF8F0 40%,#E8F8FF 100%);}
+.dark .hero{background:linear-gradient(160deg,#0D1B2A 0%,#0D1B2A 40%,#0A1628 100%)}
+.hero-deco{position:absolute;border-radius:50%;pointer-events:none;}
+.deco1{width:520px;height:520px;background:radial-gradient(circle,rgba(255,217,61,.4),transparent 70%);top:-120px;right:-80px;}
+.deco2{width:420px;height:420px;background:radial-gradient(circle,rgba(78,205,196,.38),transparent 70%);bottom:-80px;left:-80px;}
+.deco3{width:280px;height:280px;background:radial-gradient(circle,rgba(255,142,199,.42),transparent 70%);top:30%;left:5%;}
+.deco4{width:200px;height:200px;background:radial-gradient(circle,rgba(149,224,108,.38),transparent 70%);bottom:10%;right:10%;}
+.float-emoji{position:absolute;animation:floatBob ease-in-out infinite;pointer-events:none;user-select:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.12));}
+@keyframes floatBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-18px) rotate(4deg)}}
+.hero-content{position:relative;z-index:2;max-width:800px;}
+.hero-pill{display:inline-flex;align-items:center;gap:8px;background:white;border:2px solid var(--sun);color:#1A1A2E;border-radius:50px;padding:8px 24px;font-size:.82rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-bottom:1.75rem;box-shadow:0 4px 0 rgba(255,217,61,.35);animation:popIn .7s cubic-bezier(.34,1.56,.64,1) both;}
+.dark .hero-pill{background:var(--card);border-color:var(--sun);color:var(--text)}
+@keyframes popIn{0%{opacity:0;transform:scale(.6) translateY(20px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+.hero h1{font-family:'Fredoka One',sans-serif;font-size:clamp(3rem,8vw,6.5rem);line-height:1.05;margin-bottom:1.5rem;animation:slideUp .8s .1s cubic-bezier(.34,1.4,.64,1) both;}
+.h1-line1{display:block;color:var(--coral)}
+.h1-line2{display:block;color:var(--text)}
+.h1-line3{display:block;color:var(--sky)}
+@keyframes slideUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+.hero p{color:var(--muted);font-size:1.15rem;font-weight:600;line-height:1.7;margin-bottom:2.5rem;max-width:580px;margin-left:auto;margin-right:auto;animation:slideUp .9s .2s cubic-bezier(.34,1.4,.64,1) both;}
+.hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;animation:slideUp 1s .3s cubic-bezier(.34,1.4,.64,1) both;}
+.btn-primary{background:linear-gradient(135deg,var(--coral),var(--mango));color:white;border:none;padding:16px 40px;border-radius:50px;font-size:1.05rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;transition:all .25s;box-shadow:0 6px 0 rgba(255,107,107,.4),0 12px 32px rgba(255,107,107,.25);}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 9px 0 rgba(255,107,107,.4),0 16px 40px rgba(255,107,107,.3)}
+.btn-outline{background:white;color:var(--coral);border:2.5px solid var(--coral);padding:14px 38px;border-radius:50px;font-size:1.05rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;transition:all .25s;box-shadow:0 6px 0 rgba(255,107,107,.2);}
+.btn-outline:hover{background:var(--coral);color:white;transform:translateY(-3px)}
+.dark .btn-outline{background:transparent}
+.hero-scene{position:relative;margin-top:3rem;height:160px;animation:slideUp 1s .4s ease both;}
+.scene-sun{position:absolute;right:15%;top:-20px;width:90px;height:90px;background:var(--sun);border-radius:50%;box-shadow:0 0 0 16px rgba(255,217,61,.2),0 0 0 32px rgba(255,217,61,.1);animation:spinSlow 20s linear infinite;}
+@keyframes spinSlow{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.scene-cloud{position:absolute;top:10px;background:white;border-radius:50px;box-shadow:var(--shadow-sm);}
+.cloud1{left:8%;width:120px;height:50px;animation:cloudDrift 12s linear infinite}
+.cloud1::before{content:'';position:absolute;width:60px;height:60px;background:white;border-radius:50%;top:-24px;left:20px}
+.cloud1::after{content:'';position:absolute;width:45px;height:45px;background:white;border-radius:50%;top:-16px;right:20px}
+.cloud2{left:60%;top:30px;width:100px;height:42px;animation:cloudDrift 16s 4s linear infinite}
+.cloud2::before{content:'';position:absolute;width:50px;height:50px;background:white;border-radius:50%;top:-20px;left:18px}
+.cloud2::after{content:'';position:absolute;width:38px;height:38px;background:white;border-radius:50%;top:-14px;right:15px}
+@keyframes cloudDrift{0%{transform:translateX(0)}50%{transform:translateX(30px)}100%{transform:translateX(0)}}
+.scene-ground{position:absolute;bottom:0;left:0;right:0;height:60px;background:linear-gradient(to top,#95E06C,#B8F0A0);border-radius:50% 50% 0 0 / 60px 60px 0 0;overflow:hidden;}
+.scene-palm{position:absolute;bottom:0;font-size:3.5rem;animation:floatBob 3s ease-in-out infinite;}
+.palm1{left:5%;animation-delay:0s}
+.palm2{right:8%;animation-delay:-1.5s;transform:scaleX(-1)}
+.palm3{left:28%;font-size:2.2rem;animation-delay:-.7s}
+.scene-plane{position:absolute;font-size:2.5rem;top:20px;left:-60px;animation:flyAcross 8s 1s linear infinite;}
+@keyframes flyAcross{0%{left:-80px;top:60px}100%{left:110%;top:10px}}
+.stats-strip{display:flex;justify-content:center;flex-wrap:wrap;background:linear-gradient(135deg,var(--coral),var(--mango),var(--sun));padding:2.5rem;gap:0;position:relative;z-index:2;}
+.stat{text-align:center;padding:0 3rem;border-right:2px dashed rgba(255,255,255,.35)}
+.stat:last-child{border-right:none}
+.stat-num{font-family:'Fredoka One',sans-serif;font-size:2.5rem;color:white}
+.stat-label{color:rgba(255,255,255,.85);font-size:.82rem;font-weight:700;margin-top:2px;letter-spacing:.5px;text-transform:uppercase}
+section{padding:6rem 2.5rem;position:relative}
+.section-tag{display:inline-block;background:linear-gradient(135deg,var(--sky),var(--ocean));color:white;font-size:.72rem;letter-spacing:2px;text-transform:uppercase;font-weight:800;padding:5px 16px;border-radius:50px;margin-bottom:1rem;}
+.section-title{font-family:'Fredoka One',sans-serif;font-size:clamp(2rem,5vw,3rem);margin-bottom:.75rem;line-height:1.15;}
+.section-subtitle{color:var(--muted);max-width:500px;line-height:1.7;font-weight:600}
+.section-header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1.5rem;margin-bottom:2.5rem;}
+.search-wrap{display:flex;align-items:center;gap:10px;background:var(--surface);border:2.5px solid var(--border);border-radius:50px;padding:10px 20px;min-width:260px;transition:border-color .2s;box-shadow:var(--shadow-sm);}
+.search-wrap:focus-within{border-color:var(--sky)}
+.search-wrap input{background:none;border:none;color:var(--text);font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:600;outline:none;width:100%;}
+.search-wrap input::placeholder{color:var(--muted)}
+.filter-row{display:flex;gap:.65rem;flex-wrap:wrap;margin-bottom:1.25rem}
+.filter-btn{background:var(--surface);color:var(--muted);border:2px solid var(--border);border-radius:50px;padding:8px 20px;font-size:.85rem;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700;transition:all .2s;box-shadow:var(--shadow-sm);}
+.filter-btn:hover{border-color:var(--coral);color:var(--coral)}
+.filter-btn.active{background:linear-gradient(135deg,var(--coral),var(--pink));color:white;border-color:transparent;box-shadow:0 4px 12px rgba(255,107,107,.3);transform:translateY(-1px);}
+.dest-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.75rem;}
+.dest-card{background:var(--card);border:2px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;transition:transform .3s cubic-bezier(.34,1.4,.64,1),box-shadow .3s;cursor:pointer;animation:cardPop .5s ease both;position:relative;}
+.dest-card:hover{transform:translateY(-10px) rotate(-0.5deg);box-shadow:var(--shadow-lg)}
+@keyframes cardPop{from{opacity:0;transform:scale(.9) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.card-img{height:230px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:5.5rem;transition:transform .4s;}
+.dest-card:hover .card-img{transform:scale(1.06)}
+.card-img-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.65) 0%,transparent 55%);}
+.card-ribbon{position:absolute;top:14px;left:-6px;background:var(--sun);color:#1A1A2E;font-size:.7rem;font-weight:900;padding:5px 16px 5px 18px;letter-spacing:.5px;text-transform:uppercase;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 50%,100% 100%,0 100%);box-shadow:2px 2px 8px rgba(0,0,0,.2);}
+.card-tags{position:absolute;bottom:14px;left:14px;display:flex;gap:6px;flex-wrap:wrap}
+.tag{background:rgba(255,255,255,.2);color:white;border:1.5px solid rgba(255,255,255,.35);border-radius:50px;padding:3px 12px;font-size:.68rem;font-weight:800;letter-spacing:.5px;backdrop-filter:blur(8px);text-transform:uppercase;}
+.tag.adventure{background:rgba(255,107,107,.75);border-color:transparent}
+.tag.leisure{background:rgba(78,205,196,.75);border-color:transparent}
+.tag.cultural{background:rgba(199,125,255,.75);border-color:transparent}
+.tag.nature{background:rgba(149,224,108,.75);border-color:transparent}
+.card-add-btn{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;background:white;color:var(--coral);border:none;font-size:1.3rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .25s cubic-bezier(.34,1.56,.64,1);opacity:0;box-shadow:0 4px 12px rgba(0,0,0,.2);z-index:3;}
+.dest-card:hover .card-add-btn{opacity:1}
+.card-add-btn:hover{transform:scale(1.2);background:var(--coral);color:white}
+.card-add-btn.added{background:var(--lime);color:white;opacity:1}
+.card-body{padding:1.35rem}
+.card-location{color:var(--muted);font-size:.8rem;font-weight:700;margin-bottom:5px}
+.card-name{font-family:'Fredoka One',sans-serif;font-size:1.4rem;margin-bottom:.5rem}
+.card-desc{color:var(--muted);font-size:.865rem;line-height:1.6;margin-bottom:1rem;font-weight:600}
+.card-footer{display:flex;justify-content:space-between;align-items:center}
+.budget-chip{font-size:.75rem;font-weight:800;padding:5px 14px;border-radius:50px;}
+.budget-low{background:rgba(149,224,108,.2);color:#3D8B37}
+.budget-medium{background:rgba(255,154,60,.2);color:#C25A00}
+.budget-high{background:rgba(255,107,107,.2);color:#C0392B}
+.dark .budget-low{color:var(--lime)}.dark .budget-medium{color:var(--mango)}.dark .budget-high{color:var(--coral)}
+.card-duration{color:var(--muted);font-size:.8rem;font-weight:700}
+.no-results{grid-column:1/-1;text-align:center;padding:4rem;color:var(--muted);}
+.no-results .big{font-size:4rem;margin-bottom:1rem;display:block}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:300;display:flex;align-items:center;justify-content:center;padding:1rem;opacity:0;pointer-events:none;transition:opacity .3s;backdrop-filter:blur(6px);}
+.modal-bg.open{opacity:1;pointer-events:all}
+.modal{background:var(--surface);border-radius:var(--radius-lg);max-width:660px;width:100%;max-height:88vh;overflow-y:auto;transform:scale(.9) translateY(30px);transition:transform .35s cubic-bezier(.34,1.4,.64,1);border:2px solid var(--border);}
+.modal-bg.open .modal{transform:scale(1) translateY(0)}
+.modal-top{height:270px;display:flex;align-items:center;justify-content:center;font-size:7rem;position:relative;overflow:hidden;border-radius:var(--radius-lg) var(--radius-lg) 0 0;}
+.modal-top-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.5) 0%,transparent 55%);}
+.modal-close{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.25);color:white;border:none;border-radius:50%;width:38px;height:38px;font-size:1.1rem;cursor:pointer;backdrop-filter:blur(8px);transition:all .2s;z-index:1;}
+.modal-close:hover{background:rgba(255,255,255,.45);transform:scale(1.1)}
+.modal-body{padding:2rem}
+.modal-name{font-family:'Fredoka One',sans-serif;font-size:2.1rem;margin-bottom:.4rem}
+.modal-loc{color:var(--muted);font-weight:700;margin-bottom:1.5rem}
+.modal-text{color:var(--muted);line-height:1.8;margin-bottom:1.75rem;font-size:1rem;font-weight:600}
+.modal-hl-label{font-family:'Fredoka One',sans-serif;font-size:1.1rem;color:var(--coral);margin-bottom:1rem;}
+.modal-highlights{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:2rem;}
+.modal-h-item{background:var(--bg);border:2px solid var(--border);border-radius:14px;padding:.75rem 1rem;font-size:.875rem;font-weight:700;display:flex;align-items:center;gap:8px;}
+.modal-act-btn{width:100%;background:linear-gradient(135deg,var(--coral),var(--pink));color:white;border:none;border-radius:50px;padding:15px;font-size:1rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;transition:all .25s;box-shadow:0 6px 0 rgba(255,107,107,.3);}
+.modal-act-btn:hover{transform:translateY(-2px)}
+.modal-act-btn.added{background:linear-gradient(135deg,#22c55e,#16a34a);box-shadow:0 6px 0 rgba(34,197,94,.3)}
+.panel-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:198;opacity:0;pointer-events:none;transition:opacity .35s;}
+.panel-overlay.open{opacity:1;pointer-events:all}
+.itin-panel{position:fixed;right:0;top:0;bottom:0;width:390px;background:var(--surface);border-left:3px dashed rgba(255,107,107,.3);z-index:199;transform:translateX(100%);transition:transform .4s cubic-bezier(.34,1.2,.64,1);display:flex;flex-direction:column;}
+.itin-panel.open{transform:translateX(0)}
+.dark .itin-panel{border-left-color:rgba(78,205,196,.25)}
+.panel-head{padding:1.5rem 1.5rem 1rem;border-bottom:2px dashed var(--border);display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,rgba(255,107,107,.08),rgba(255,154,60,.06));}
+.panel-head-title{font-family:'Fredoka One',sans-serif;font-size:1.4rem}
+.panel-close-btn{background:var(--bg);border:2px solid var(--border);color:var(--text);border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:.9rem;transition:all .2s;}
+.panel-close-btn:hover{background:var(--coral);color:white;border-color:var(--coral)}
+.panel-scroll{flex:1;overflow-y:auto;padding:1.25rem}
+.itin-item{background:var(--card);border:2px solid var(--border);border-radius:16px;padding:1rem;margin-bottom:.85rem;display:flex;align-items:center;gap:.85rem;animation:cardPop .3s ease;transition:transform .2s;}
+.itin-item:hover{transform:translateX(-4px)}
+.itin-emoji-box{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:2rem;flex-shrink:0;background:linear-gradient(135deg,rgba(255,217,61,.2),rgba(255,154,60,.2));}
+.itin-name{font-family:'Fredoka One',sans-serif;font-size:1rem;margin-bottom:2px}
+.itin-sub{color:var(--muted);font-size:.78rem;font-weight:700}
+.itin-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1.1rem;padding:4px;transition:color .2s;margin-left:auto;flex-shrink:0;}
+.itin-del:hover{color:var(--coral)}
+.panel-foot{padding:1.25rem 1.5rem;border-top:2px dashed var(--border);background:linear-gradient(135deg,rgba(78,205,196,.06),rgba(149,224,108,.06));}
+.sum-row{display:flex;justify-content:space-between;font-size:.875rem;font-weight:700;margin-bottom:.5rem}
+.sum-row span:last-child{color:var(--coral)}
+.sum-divider{height:2px;background:var(--border);border-radius:2px;margin:.75rem 0}
+.sum-total{display:flex;justify-content:space-between;font-family:'Fredoka One',sans-serif;font-size:1.15rem}
+.sum-total span:last-child{color:var(--sky)}
+.clear-btn{width:100%;margin-top:1rem;background:rgba(255,107,107,.1);color:var(--coral);border:2px solid rgba(255,107,107,.2);border-radius:50px;padding:10px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.875rem;cursor:pointer;transition:all .2s;}
+.clear-btn:hover{background:rgba(255,107,107,.2)}
+.panel-empty{text-align:center;padding:3rem 1rem;color:var(--muted)}
+.panel-empty .big{font-size:3.5rem;margin-bottom:1rem;display:block;animation:floatBob 3s ease-in-out infinite}
+.tips-section{background:linear-gradient(135deg,#FFF0E0,#E8FFF8)}
+.dark .tips-section{background:linear-gradient(135deg,#162032,#0D1F2A)}
+.tips-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem;}
+.tip-card{background:var(--card);border:2px solid var(--border);border-radius:var(--radius);padding:1.75rem;transition:transform .3s,box-shadow .3s;position:relative;overflow:hidden;}
+.tip-card::after{content:'';position:absolute;bottom:-20px;right:-20px;width:80px;height:80px;border-radius:50%;background:var(--tip-color,rgba(78,205,196,.15));transition:transform .3s;}
+.tip-card:hover{transform:translateY(-6px);box-shadow:var(--shadow-lg)}
+.tip-card:hover::after{transform:scale(2.5)}
+.tip-icon{font-size:2.5rem;margin-bottom:1rem;display:block}
+.tip-title{font-family:'Fredoka One',sans-serif;font-size:1.15rem;margin-bottom:.5rem}
+.tip-text{color:var(--muted);font-size:.875rem;line-height:1.7;font-weight:600}
+.contact-section{background:linear-gradient(160deg,#E8F8FF,#FFF8F0)}
+.dark .contact-section{background:linear-gradient(160deg,#0A1628,#0D1B2A)}
+.contact-card{max-width:700px;margin:0 auto;background:var(--card);border:2px solid var(--border);border-radius:var(--radius-lg);padding:3rem;box-shadow:var(--shadow-lg);position:relative;overflow:hidden;}
+.contact-card::before{content:'✈️';position:absolute;font-size:8rem;right:-20px;bottom:-20px;opacity:.07;transform:rotate(-20deg);pointer-events:none;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:1rem}
+.form-group label{font-size:.85rem;font-weight:800;color:var(--muted)}
+.form-group input,.form-group textarea{background:var(--bg);border:2.5px solid var(--border);color:var(--text);border-radius:14px;padding:13px 16px;font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:600;transition:border-color .2s,box-shadow .2s;outline:none;}
+.form-group input:focus,.form-group textarea:focus{border-color:var(--sky);box-shadow:0 0 0 4px rgba(78,205,196,.15)}
+.form-group input.err,.form-group textarea.err{border-color:var(--coral);box-shadow:0 0 0 4px rgba(255,107,107,.1)}
+.form-group textarea{resize:vertical;min-height:120px}
+.field-err{color:var(--coral);font-size:.77rem;font-weight:700}
+.submit-btn{width:100%;margin-top:.5rem;background:linear-gradient(135deg,var(--sky),var(--ocean));color:white;border:none;border-radius:50px;padding:15px;font-size:1.05rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;transition:all .25s;box-shadow:0 6px 0 rgba(33,150,243,.3);}
+.submit-btn:hover{transform:translateY(-2px);box-shadow:0 8px 0 rgba(33,150,243,.3)}
+.form-ok{display:none;text-align:center;padding:2rem}
+.form-ok .ok-icon{font-size:3.5rem;margin-bottom:1rem;display:block;animation:popIn .6s cubic-bezier(.34,1.56,.64,1)}
+.form-ok h3{font-family:'Fredoka One',sans-serif;font-size:1.6rem;margin-bottom:.5rem}
+.form-ok p{color:var(--muted);font-weight:600}
+footer{background:linear-gradient(135deg,var(--coral),var(--mango),var(--sun));padding:3rem 2rem;text-align:center;color:white;position:relative;overflow:hidden;}
+footer::before{content:'🌴 🌊 🏖️ ☀️ 🌺 🦜 🐠 🏄';display:block;font-size:1.8rem;margin-bottom:1rem;letter-spacing:.5rem;}
+.footer-logo{font-family:'Fredoka One',sans-serif;font-size:2rem;margin-bottom:.5rem}
+footer p{opacity:.85;font-weight:700}
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(120px);background:var(--card);border:2px solid var(--border);color:var(--text);border-radius:50px;padding:13px 28px;font-size:.9rem;font-weight:700;z-index:999;transition:transform .35s cubic-bezier(.34,1.4,.64,1);box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:8px;}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.wave-divider{line-height:0;overflow:hidden;}
+.wave-divider svg{display:block;width:100%}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+@media(max-width:768px){
+  nav{padding:0 1.25rem}.nav-links{display:none}
+  section{padding:4rem 1.25rem}.form-row{grid-template-columns:1fr}
+  .itin-panel{width:100%}.stats-strip{gap:1.5rem}
+  .stat{padding:0 1.5rem;border-right:none;border-bottom:2px dashed rgba(255,255,255,.25)}.stat:last-child{border-bottom:none}
+  .contact-card{padding:1.5rem}.modal-highlights{grid-template-columns:1fr}.hero-scene{display:none}
+}
+</style>
+</head>
+<body>
+<div class="confetti-bg" id="confettiBg"></div>
+<nav>
+  <div class="logo">✈️ Wanderlust</div>
+  <div class="nav-links">
+    <a href="#destinations">Destinations</a>
+    <a href="#tips">Travel Tips</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <div class="nav-right">
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">🌙 Dark</button>
+    <button class="itin-btn" onclick="openPanel()">🗺️ My Trip <span class="badge" id="badge">0</span></button>
+  </div>
+</nav>
+<section class="hero" id="home">
+  <div class="hero-deco deco1"></div><div class="hero-deco deco2"></div><div class="hero-deco deco3"></div><div class="hero-deco deco4"></div>
+  <div class="float-emoji" style="top:18%;left:6%;font-size:2.8rem;animation-duration:4s">🌴</div>
+  <div class="float-emoji" style="top:22%;right:8%;font-size:2.2rem;animation-duration:3.5s;animation-delay:-1s">🌺</div>
+  <div class="float-emoji" style="bottom:30%;left:10%;font-size:1.8rem;animation-duration:5s;animation-delay:-.5s">🦜</div>
+  <div class="float-emoji" style="bottom:25%;right:6%;font-size:2rem;animation-duration:4.5s;animation-delay:-2s">🐚</div>
+  <div class="float-emoji" style="top:55%;right:15%;font-size:1.6rem;animation-duration:3.8s;animation-delay:-1.5s">⛵</div>
+  <div class="float-emoji" style="top:40%;left:3%;font-size:1.5rem;animation-duration:6s;animation-delay:-.8s">🌊</div>
+  <div class="hero-content">
+    <div class="hero-pill">🌍 Discover · Explore · Dream</div>
+    <h1><span class="h1-line1">Pack Your Bags,</span><span class="h1-line2">Adventure</span><span class="h1-line3">Awaits You!</span></h1>
+    <p>Find breathtaking destinations, build your dream itinerary, and make memories that last a lifetime. The world is your playground! 🌎</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="document.getElementById('destinations').scrollIntoView({behavior:'smooth'})">🗺️ Explore Now</button>
+      <button class="btn-outline" onclick="openPanel()">✈️ My Itinerary</button>
+    </div>
+    <div class="hero-scene">
+      <div class="scene-sun"></div>
+      <div class="scene-cloud cloud1"></div>
+      <div class="scene-cloud cloud2"></div>
+      <div class="scene-plane">✈️</div>
+      <div class="scene-ground">
+        <div class="scene-palm palm1">🌴</div>
+        <div class="scene-palm palm2">🌴</div>
+        <div class="scene-palm palm3">🌴</div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="stats-strip">
+  <div class="stat"><div class="stat-num">150+</div><div class="stat-label">✈️ Destinations</div></div>
+  <div class="stat"><div class="stat-num">50K+</div><div class="stat-label">😍 Happy Travelers</div></div>
+  <div class="stat"><div class="stat-num">30+</div><div class="stat-label">🌍 Countries</div></div>
+  <div class="stat"><div class="stat-num">4.9★</div><div class="stat-label">⭐ Avg Rating</div></div>
+</div>
+<section id="destinations">
+  <div class="section-header reveal">
+    <div>
+      <span class="section-tag">🌏 Explore</span>
+      <h2 class="section-title">Top Destinations 🏖️</h2>
+      <p class="section-subtitle">Handpicked paradises for every kind of traveler. Filter, search, and start dreaming!</p>
+    </div>
+    <div class="search-wrap">
+      <span>🔍</span>
+      <input type="text" placeholder="Search destinations..." id="searchInput" oninput="renderCards()"/>
+    </div>
+  </div>
+  <div class="filter-row reveal" id="typeFilters">
+    <button class="filter-btn active" data-type="all">🌐 All Types</button>
+    <button class="filter-btn" data-type="Adventure">⛰️ Adventure</button>
+    <button class="filter-btn" data-type="Leisure">🏖️ Leisure</button>
+    <button class="filter-btn" data-type="Cultural">🏛️ Cultural</button>
+    <button class="filter-btn" data-type="Nature">🌿 Nature</button>
+  </div>
+  <div class="filter-row reveal" id="budgetFilters" style="margin-bottom:2.5rem">
+    <button class="filter-btn active" data-budget="all">💰 All Budgets</button>
+    <button class="filter-btn" data-budget="Low">💚 Budget-Friendly</button>
+    <button class="filter-btn" data-budget="Medium">🟡 Mid-Range</button>
+    <button class="filter-btn" data-budget="High">🔴 Luxury</button>
+  </div>
+  <div class="dest-grid" id="destGrid"></div>
+</section>
+<div class="wave-divider"><svg viewBox="0 0 1200 80" preserveAspectRatio="none" height="80"><path d="M0,40 C200,80 400,0 600,40 C800,80 1000,0 1200,40 L1200,80 L0,80 Z" fill="#FFF0E0"/></svg></div>
+<section id="tips" class="tips-section">
+  <div style="text-align:center;margin-bottom:3rem" class="reveal">
+    <span class="section-tag">🧳 Pro Advice</span>
+    <h2 class="section-title">Travel Tips & Tricks 💡</h2>
+    <p class="section-subtitle" style="margin:0 auto;text-align:center;max-width:480px">Make your trip smoother, cheaper, and way more fun with these expert tips!</p>
+  </div>
+  <div class="tips-grid">
+    <div class="tip-card reveal" style="--tip-color:rgba(255,217,61,.2)"><span class="tip-icon">🎒</span><div class="tip-title">Pack Light, Travel Far</div><div class="tip-text">Less luggage = more freedom. A carry-on fits more than you think — roll your clothes and use packing cubes!</div></div>
+    <div class="tip-card reveal" style="--tip-color:rgba(78,205,196,.2)"><span class="tip-icon">💱</span><div class="tip-title">Smart Money Tips</div><div class="tip-text">Notify your bank before traveling, use no-fee travel cards, and always have some local cash. Airport exchange rates are brutal!</div></div>
+    <div class="tip-card reveal" style="--tip-color:rgba(255,142,199,.2)"><span class="tip-icon">📱</span><div class="tip-title">Offline is Your Friend</div><div class="tip-text">Download maps, translator apps, and hotel info before you fly. Don't rely on roaming — WiFi isn't always there!</div></div>
+    <div class="tip-card reveal" style="--tip-color:rgba(149,224,108,.2)"><span class="tip-icon">🏥</span><div class="tip-title">Insure Your Adventure</div><div class="tip-text">Travel insurance is the cheapest peace of mind you'll buy. Medical emergencies abroad can cost tens of thousands!</div></div>
+    <div class="tip-card reveal" style="--tip-color:rgba(255,107,107,.2)"><span class="tip-icon">🌅</span><div class="tip-title">Rise Early, Win Big</div><div class="tip-text">Best light, smallest crowds, most magical moments happen at sunrise. Set that alarm — you won't regret it!</div></div>
+    <div class="tip-card reveal" style="--tip-color:rgba(199,125,255,.2)"><span class="tip-icon">🍜</span><div class="tip-title">Eat Like a Local</div><div class="tip-text">Skip the tourist traps. Follow locals to tiny family restaurants — the food is 10× better and half the price!</div></div>
+  </div>
+</section>
+<div class="wave-divider" style="transform:scaleY(-1)"><svg viewBox="0 0 1200 80" preserveAspectRatio="none" height="80"><path d="M0,40 C200,80 400,0 600,40 C800,80 1000,0 1200,40 L1200,80 L0,80 Z" fill="#E8F8FF"/></svg></div>
+<section id="contact" class="contact-section">
+  <div style="text-align:center;margin-bottom:3rem" class="reveal">
+    <span class="section-tag">📮 Reach Us</span>
+    <h2 class="section-title">Plan Your Dream Trip 🌟</h2>
+    <p class="section-subtitle" style="margin:0 auto;text-align:center">Got questions? Our travel experts are ready to make your vacation unforgettable!</p>
+  </div>
+  <div class="contact-card reveal">
+    <div id="contactForm">
+      <div class="form-row">
+        <div class="form-group"><label>👤 Full Name *</label><input type="text" id="fname" placeholder="John Doe"/><span class="field-err" id="fnameErr"></span></div>
+        <div class="form-group"><label>📧 Email *</label><input type="email" id="femail" placeholder="john@example.com"/><span class="field-err" id="femailErr"></span></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>🌍 Dream Destination</label><input type="text" id="fdest" placeholder="e.g. Bali, Japan..."/></div>
+        <div class="form-group"><label>📅 Travel Date</label><input type="date" id="fdate"/></div>
+      </div>
+      <div class="form-group"><label>💬 Message *</label><textarea id="fmessage" placeholder="Tell us about your dream trip, budget, group size..."></textarea><span class="field-err" id="fmessageErr"></span></div>
+      <button class="submit-btn" onclick="submitForm()">🚀 Send My Trip Request!</button>
+    </div>
+    <div class="form-ok" id="formOk"><span class="ok-icon">🎉</span><h3>Message Sent!</h3><p>We'll get back to you within 24 hours. Get ready to pack those bags! ✈️</p></div>
+  </div>
+</section>
+<footer><div class="footer-logo">✈️ Wanderlust</div><p>Made with ❤️ for adventurers everywhere · LEANIN Hackathon 2025</p></footer>
+<div class="modal-bg" id="modalBg" onclick="closeModalOutside(event)">
+  <div class="modal" id="modal">
+    <div class="modal-top" id="modalTop"><div class="modal-top-overlay"></div><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="modal-body">
+      <h2 class="modal-name" id="modalName"></h2>
+      <div class="modal-loc" id="modalLoc"></div>
+      <p class="modal-text" id="modalText"></p>
+      <div class="modal-hl-label">🌟 Key Highlights</div>
+      <div class="modal-highlights" id="modalHighlights"></div>
+      <button class="modal-act-btn" id="modalActBtn" onclick="addFromModal()">+ Add to My Trip</button>
+    </div>
+  </div>
+</div>
+<div class="panel-overlay" id="panelOverlay" onclick="closePanel()"></div>
+<div class="itin-panel" id="itinPanel">
+  <div class="panel-head"><div class="panel-head-title">🗺️ My Itinerary</div><button class="panel-close-btn" onclick="closePanel()">✕</button></div>
+  <div class="panel-scroll" id="panelScroll"></div>
+  <div class="panel-foot" id="panelFoot"></div>
+</div>
+<div class="toast" id="toast"><span id="toastMsg"></span></div>
+<script>
+const DESTS=[
+  {id:1,name:"Santorini",location:"Greece, Europe",emoji:"🏛️",bg:"linear-gradient(135deg,#1a6eff 0%,#6fb9ff 50%,#ffecd2 100%)",type:["Leisure","Cultural"],budget:"High",duration:"5-7 days",ribbon:"Most Popular",desc:"Iconic blue-domed churches, breathtaking caldera sunsets, and pristine white-washed villages perched on volcanic cliffs. Santorini is pure Mediterranean magic you'll never forget.",highlights:["🌅 Oia Sunset Views","🍷 Local Wine Tasting","🚢 Caldera Boat Cruise","🏖️ Red & Black Beaches"]},
+  {id:2,name:"Bali",location:"Indonesia, Asia",emoji:"🌺",bg:"linear-gradient(135deg,#1a7a44 0%,#56ab2f 50%,#a8e063 100%)",type:["Adventure","Leisure","Nature"],budget:"Low",duration:"7-10 days",ribbon:"Best Value",desc:"A spiritual paradise of emerald rice paddies, ancient temples wrapped in incense, vibrant ceremonies, and world-class surf breaks. Bali heals the soul and energizes the spirit.",highlights:["🌾 Tegalalang Terraces","🛕 Tanah Lot Temple","🏄 Kuta Surfing","🧘 Ubud Yoga Retreat"]},
+  {id:3,name:"Kyoto",location:"Japan, Asia",emoji:"⛩️",bg:"linear-gradient(135deg,#cc3366 0%,#ff6b9d 50%,#ffc0d0 100%)",type:["Cultural","Nature"],budget:"Medium",duration:"4-6 days",ribbon:"",desc:"Thousands of temples, traditional tea houses, mysterious geisha districts, and the world's most celebrated cherry blossom season. Kyoto is time travel to old Japan.",highlights:["🌸 Cherry Blossom Walk","⛩️ Fushimi Inari Gates","🍵 Matcha Tea Ceremony","🦌 Nara Deer Park"]},
+  {id:4,name:"Patagonia",location:"Argentina & Chile",emoji:"🏔️",bg:"linear-gradient(135deg,#2d4a7a 0%,#4a90d9 50%,#b0d4f1 100%)",type:["Adventure","Nature"],budget:"High",duration:"10-14 days",ribbon:"Epic Journey",desc:"Raw, untamed wilderness at the edge of the world. Towering granite spires, colossal glaciers calving into turquoise lakes, and open steppes stretching to infinity. A hiker's ultimate dream.",highlights:["🗻 Torres del Paine Trek","🧊 Perito Moreno Glacier","🦙 Guanaco & Condor","⛺ Wild Camping Under Stars"]},
+  {id:5,name:"Marrakech",location:"Morocco, Africa",emoji:"🕌",bg:"linear-gradient(135deg,#c27a0e 0%,#f7b731 50%,#fde68a 100%)",type:["Cultural","Adventure"],budget:"Low",duration:"3-5 days",ribbon:"Hidden Gem",desc:"Lose yourself in labyrinthine souks bursting with spice towers and vibrant textiles, sip sweet mint tea in secret riads, and marvel at the mosaic masterpieces of this ancient imperial city.",highlights:["🧆 Djemaa el-Fna Square","🏺 Souk Treasure Hunt","🌿 Majorelle Blue Garden","🏜️ Sahara Desert Day Trip"]},
+  {id:6,name:"Amalfi Coast",location:"Italy, Europe",emoji:"🍋",bg:"linear-gradient(135deg,#1e7a3a 0%,#48c774 50%,#ffe066 100%)",type:["Leisure","Cultural"],budget:"High",duration:"5-7 days",ribbon:"",desc:"Dramatic cliffs plunging into turquoise waters, sun-drenched pastel villages clinging to hillsides, and pasta so fresh and delicious it makes you forget everything else exists.",highlights:["🏍️ Scenic Coastal Drive","⛵ Private Boat Tour","🍋 Lemon Grove Walk","🎨 Ravello Panoramic Views"]},
+  {id:7,name:"Banff",location:"Canada, North America",emoji:"🦌",bg:"linear-gradient(135deg,#0f4c75 0%,#1b85c8 50%,#a8d8ea 100%)",type:["Nature","Adventure"],budget:"Medium",duration:"4-6 days",ribbon:"",desc:"Emerald glacial lakes mirroring snow-capped Rocky Mountain peaks, elk wandering freely through town, and the most impossibly blue water you've ever witnessed in real life.",highlights:["💎 Lake Louise Kayaking","🐻 Wildlife Spotting Safari","⛷️ World-Class Skiing","♨️ Banff Hot Springs Soak"]},
+  {id:8,name:"Havana",location:"Cuba, Caribbean",emoji:"🎺",bg:"linear-gradient(135deg,#9b1d1d 0%,#d63031 50%,#f7b45c 100%)",type:["Cultural","Leisure"],budget:"Low",duration:"4-5 days",ribbon:"Time Capsule",desc:"Classic 1950s Chevys rumbling down cobblestone streets, salsa rhythms pouring from every doorway, faded colonial grandeur, and the world's finest rum flowing freely. Havana pulses with life.",highlights:["🚗 Classic Car City Tour","💃 Salsa Dance Classes","🍹 Rum Bar Hopping","🎨 Old Havana Walking Tour"]},
+  {id:9,name:"Maldives",location:"Indian Ocean",emoji:"🐠",bg:"linear-gradient(135deg,#00b4d8 0%,#48cae4 50%,#ade8f4 100%)",type:["Leisure","Nature"],budget:"High",duration:"5-8 days",ribbon:"Paradise Found",desc:"Overwater bungalows hovering above crystal-clear lagoons, coral reefs teeming with rainbow fish, bioluminescent beaches glowing at night, and sunsets that shatter every color expectation.",highlights:["🤿 Coral Reef Snorkeling","🛖 Overwater Bungalow Stay","🐢 Sea Turtle Watching","🌊 Sunset Dolphin Cruise"]}
+];
+let itinerary=[],activeType="all",activeBudget="all",activeDest=null,isDark=false,toastTimer;
+const confettiSymbols=["🌴","🌺","⭐","🌊","☀️","🐚","🦋","🌸","❤️","✨","🌈","🏖️","🎉"];
+function buildConfetti(){const bg=document.getElementById("confettiBg");for(let i=0;i<22;i++){const s=document.createElement("span");s.textContent=confettiSymbols[i%confettiSymbols.length];s.style.cssText=`left:${Math.random()*100}%;font-size:${1+Math.random()*1.2}rem;animation-duration:${12+Math.random()*18}s;animation-delay:${-Math.random()*20}s;`;bg.appendChild(s);}}
+buildConfetti();
+function toggleTheme(){isDark=!isDark;document.body.classList.toggle("dark",isDark);document.getElementById("themeBtn").textContent=isDark?"☀️ Light":"🌙 Dark";}
+document.getElementById("typeFilters").addEventListener("click",e=>{const btn=e.target.closest(".filter-btn");if(!btn)return;document.querySelectorAll("#typeFilters .filter-btn").forEach(b=>b.classList.remove("active"));btn.classList.add("active");activeType=btn.dataset.type;renderCards();});
+document.getElementById("budgetFilters").addEventListener("click",e=>{const btn=e.target.closest(".filter-btn");if(!btn)return;document.querySelectorAll("#budgetFilters .filter-btn").forEach(b=>b.classList.remove("active"));btn.classList.add("active");activeBudget=btn.dataset.budget;renderCards();});
+function renderCards(){
+  const q=document.getElementById("searchInput").value.toLowerCase();
+  const filtered=DESTS.filter(d=>{const tOk=activeType==="all"||d.type.includes(activeType);const bOk=activeBudget==="all"||d.budget===activeBudget;const sOk=!q||d.name.toLowerCase().includes(q)||d.location.toLowerCase().includes(q)||d.type.some(t=>t.toLowerCase().includes(q));return tOk&&bOk&&sOk;});
+  const grid=document.getElementById("destGrid");
+  if(!filtered.length){grid.innerHTML=`<div class="no-results"><span class="big">🌍</span><p style="font-family:'Fredoka One',sans-serif;font-size:1.4rem">No destinations found!</p><p style="color:var(--muted);margin-top:8px;font-weight:600">Try adjusting your filters or search.</p></div>`;return;}
+  grid.innerHTML=filtered.map((d,i)=>{
+    const inTrip=itinerary.some(x=>x.id===d.id);
+    const bl=d.budget==="Low"?"$ Budget-Friendly":d.budget==="Medium"?"$$ Mid-Range":"$$$ Luxury";
+    const bc=`budget-${d.budget.toLowerCase()}`;
+    return `<div class="dest-card" style="animation-delay:${i*.06}s" onclick="openModal(${d.id})">
+      <div class="card-img" style="background:${d.bg}">
+        <span style="position:relative;z-index:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))">${d.emoji}</span>
+        <div class="card-img-overlay"></div>
+        ${d.ribbon?`<div class="card-ribbon">${d.ribbon}</div>`:""}
+        <div class="card-tags">${d.type.map(t=>`<span class="tag ${t.toLowerCase()}">${t}</span>`).join("")}</div>
+        <button class="card-add-btn ${inTrip?"added":""}" onclick="event.stopPropagation();toggleTrip(${d.id})">${inTrip?"✓":"+"}</button>
+      </div>
+      <div class="card-body">
+        <div class="card-location">📍 ${d.location}</div>
+        <div class="card-name">${d.name}</div>
+        <div class="card-desc">${d.desc.substring(0,110)}...</div>
+        <div class="card-footer"><span class="budget-chip ${bc}">${bl}</span><span class="card-duration">🕐 ${d.duration}</span></div>
+      </div></div>`;
+  }).join("");
+}
+function toggleTrip(id){const dest=DESTS.find(d=>d.id===id);if(itinerary.some(x=>x.id===id)){itinerary=itinerary.filter(x=>x.id!==id);showToast(`❌ ${dest.name} removed`);}else{itinerary.push(dest);showToast(`🎉 ${dest.name} added to trip!`);}updateBadge();renderCards();renderPanel();if(activeDest&&activeDest.id===id){const btn=document.getElementById("modalActBtn");const inTrip=itinerary.some(x=>x.id===id);btn.textContent=inTrip?"✓ In Your Trip!":"+ Add to My Trip";btn.className="modal-act-btn"+(inTrip?" added":"");}}
+function updateBadge(){const b=document.getElementById("badge");if(itinerary.length){b.textContent=itinerary.length;b.style.display="flex";}else{b.style.display="none";}}
+function openModal(id){const d=DESTS.find(x=>x.id===id);activeDest=d;const top=document.getElementById("modalTop");top.style.background=d.bg;top.innerHTML=`<span style="position:relative;z-index:1;font-size:7rem;filter:drop-shadow(0 8px 16px rgba(0,0,0,.3))">${d.emoji}</span><div class="modal-top-overlay"></div><button class="modal-close" onclick="closeModal()">✕</button>`;document.getElementById("modalName").textContent=d.name;document.getElementById("modalLoc").innerHTML=`📍 ${d.location} &nbsp;·&nbsp; 🕐 ${d.duration}`;document.getElementById("modalText").textContent=d.desc;document.getElementById("modalHighlights").innerHTML=d.highlights.map(h=>`<div class="modal-h-item">${h}</div>`).join("");const inTrip=itinerary.some(x=>x.id===id);const btn=document.getElementById("modalActBtn");btn.textContent=inTrip?"✓ In Your Trip!":"+ Add to My Trip";btn.className="modal-act-btn"+(inTrip?" added":"");document.getElementById("modalBg").classList.add("open");document.body.style.overflow="hidden";}
+function addFromModal(){if(activeDest)toggleTrip(activeDest.id);}
+function closeModal(){document.getElementById("modalBg").classList.remove("open");document.body.style.overflow="";}
+function closeModalOutside(e){if(e.target===document.getElementById("modalBg"))closeModal();}
+function openPanel(){document.getElementById("itinPanel").classList.add("open");document.getElementById("panelOverlay").classList.add("open");document.body.style.overflow="hidden";renderPanel();}
+function closePanel(){document.getElementById("itinPanel").classList.remove("open");document.getElementById("panelOverlay").classList.remove("open");document.body.style.overflow="";}
+function renderPanel(){const scroll=document.getElementById("panelScroll");const foot=document.getElementById("panelFoot");if(!itinerary.length){scroll.innerHTML=`<div class="panel-empty"><span class="big">🗺️</span><p style="font-family:'Fredoka One',sans-serif;font-size:1.15rem;margin-bottom:.5rem">Your trip is empty!</p><p style="font-size:.875rem">Add destinations to start your adventure ✈️</p></div>`;foot.innerHTML="";return;}scroll.innerHTML=itinerary.map(d=>`<div class="itin-item"><div class="itin-emoji-box">${d.emoji}</div><div><div class="itin-name">${d.name}</div><div class="itin-sub">📍 ${d.location} · 🕐 ${d.duration}</div></div><button class="itin-del" onclick="toggleTrip(${d.id})">✕</button></div>`).join("");const budgets=[...new Set(itinerary.map(d=>d.budget))];const bs=budgets.length===1?({Low:"Budget-Friendly",Medium:"Mid-Range",High:"Luxury"}[budgets[0]]):"Mixed Budget";const countries=[...new Set(itinerary.map(d=>d.location.split(",")[1].trim()))];foot.innerHTML=`<div class="sum-row"><span>📍 Destinations</span><span>${itinerary.length} places</span></div><div class="sum-row"><span>💰 Budget</span><span>${bs}</span></div><div class="sum-row"><span>🌍 Countries</span><span>${countries.slice(0,3).join(", ")}${countries.length>3?"...":""}</span></div><div class="sum-divider"></div><div class="sum-total"><span>Trip Status</span><span>✈️ Let's Go!</span></div><button class="clear-btn" onclick="clearAll()">🗑️ Clear All Destinations</button>`;}
+function clearAll(){itinerary=[];updateBadge();renderCards();renderPanel();showToast("🗑️ Itinerary cleared!");}
+function submitForm(){let ok=true;document.querySelectorAll(".field-err").forEach(e=>e.textContent="");document.querySelectorAll(".form-group input,.form-group textarea").forEach(e=>e.classList.remove("err"));const fname=document.getElementById("fname");const femail=document.getElementById("femail");const fmsg=document.getElementById("fmessage");if(!fname.value.trim()){document.getElementById("fnameErr").textContent="Name is required!";fname.classList.add("err");ok=false;}if(!femail.value.trim()||!/\S+@\S+\.\S+/.test(femail.value)){document.getElementById("femailErr").textContent="Valid email required!";femail.classList.add("err");ok=false;}if(!fmsg.value.trim()){document.getElementById("fmessageErr").textContent="Tell us about your trip!";fmsg.classList.add("err");ok=false;}if(ok){document.getElementById("contactForm").style.display="none";document.getElementById("formOk").style.display="block";}}
+function showToast(msg){const t=document.getElementById("toast");document.getElementById("toastMsg").textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600);}
+const ro=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add("visible");});},{threshold:0.1});
+document.querySelectorAll(".reveal").forEach(el=>ro.observe(el));
+renderCards();
+</script>
+</body>
+</html>
